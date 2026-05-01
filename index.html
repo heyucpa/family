@@ -1,0 +1,1311 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#22c55e" />
+<title>島民冒險島</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    color: #0f172a;
+    background-color: #ecfdf5;
+    background-image: radial-gradient(circle, rgba(74, 222, 128, .35) 1.5px, transparent 1.5px);
+    background-size: 18px 18px;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; cursor: pointer; border: none; background: transparent; color: inherit; }
+  input, select, textarea { font: inherit; color: inherit; }
+  input[type="number"] { -moz-appearance: textfield; }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .app { max-width: 480px; margin: 0 auto; padding: 12px 12px 40px; }
+
+  /* ===== header ===== */
+  .header {
+    background: #16a34a; color: #fff;
+    border-radius: 26px; padding: 14px 16px;
+    box-shadow: 0 8px 16px -8px rgba(34, 197, 94, .5);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .header .avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: #dcfce7; display: flex; align-items: center; justify-content: center;
+    font-size: 32px; flex: 0 0 auto;
+  }
+  .header .info { flex: 1; min-width: 0; }
+  .header .name { font-weight: 700; font-size: 18px; line-height: 1.2; }
+  .header .name .badge {
+    margin-left: 6px; font-size: 10px; font-weight: 600;
+    background: rgba(255, 255, 255, .2); border-radius: 999px; padding: 2px 8px;
+    vertical-align: middle;
+  }
+  .header .id { font-family: ui-monospace, monospace; font-size: 11px; color: #bbf7d0; margin-top: 2px; }
+  .header .actions { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .points-pill {
+    background: #fde047; color: #713f12;
+    padding: 4px 12px 4px 8px; border-radius: 999px;
+    font-weight: 700; font-size: 14px;
+    display: inline-flex; align-items: center; gap: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.1);
+  }
+  .header .icon-btn {
+    color: #bbf7d0; font-size: 11px; text-decoration: underline;
+  }
+  .header .icon-btn:hover { color: #fff; }
+
+  /* ===== tabs ===== */
+  .tabs { display: flex; gap: 8px; margin: 14px 0 12px; overflow-x: auto; padding-bottom: 4px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto; border-radius: 999px; padding: 8px 16px;
+    font-weight: 700; font-size: 13px;
+    background: rgba(255,255,255,.85); color: #475569;
+    box-shadow: 0 2px 4px rgba(0,0,0,.06);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .tab.active { background: #22c55e; color: #fff; box-shadow: 0 4px 8px -2px rgba(34, 197, 94, .4); }
+
+  /* ===== sections ===== */
+  .section {
+    background: #fdf9ed; border-radius: 26px; padding: 16px;
+  }
+  .section + .section { margin-top: 14px; }
+  .section h2 { margin: 0 0 12px; font-size: 17px; color: #2563eb; }
+  .section h2.purple { color: #7c3aed; }
+  .section h2.pink { color: #db2777; }
+  .section h2.parent { color: #2563eb; }
+  .section .header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+  .section .header-row h2 { margin: 0; }
+
+  /* ===== task / item card ===== */
+  .item-card {
+    background: #fff; border-radius: 18px; padding: 12px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.04);
+  }
+  .item-card + .item-card { margin-top: 10px; }
+  .item-card.dim { opacity: .5; }
+  .tag-stack { display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; }
+  .tag {
+    border-radius: 999px; font-size: 10px; font-weight: 700;
+    padding: 2px 8px; text-align: center; white-space: nowrap;
+  }
+  .tag.blue { background: #3b82f6; color: #fff; }
+  .tag.purple { background: #ddd6fe; color: #5b21b6; }
+  .tag.orange { background: #fed7aa; color: #9a3412; }
+  .item-card .body { flex: 1; min-width: 0; }
+  .item-card .title { font-weight: 600; color: #1e293b; line-height: 1.3; word-break: break-word; }
+  .item-card .meta { font-size: 11px; margin-top: 4px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; color: #64748b; }
+  .item-card .meta .points-mini { color: #ca8a04; font-weight: 700; }
+  .item-card .meta .approval { color: #ea580c; }
+  .item-card .flash { font-size: 11px; margin-top: 4px; color: #15803d; font-weight: 600; }
+  .item-card .reward-icon {
+    width: 44px; height: 44px; flex: 0 0 auto;
+    background: #ecfdf5; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+  }
+
+  /* ===== buttons ===== */
+  .btn {
+    flex: 0 0 auto; border-radius: 999px; padding: 8px 16px;
+    font-weight: 700; font-size: 13px; box-shadow: 0 2px 4px rgba(0,0,0,.08);
+    transition: transform .04s;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+  .btn.primary { background: #22c55e; color: #fff; }
+  .btn.primary:hover:not(:disabled) { background: #16a34a; }
+  .btn.yellow { background: #fbbf24; color: #78350f; }
+  .btn.yellow:hover:not(:disabled) { background: #f59e0b; }
+  .btn.muted { background: #e2e8f0; color: #94a3b8; box-shadow: none; cursor: not-allowed; }
+  .btn.danger { background: #fee2e2; color: #b91c1c; }
+  .btn.ghost { background: transparent; color: #64748b; box-shadow: none; padding: 6px 10px; }
+  .btn.small { padding: 4px 10px; font-size: 12px; }
+
+  /* ===== badges grid ===== */
+  .badge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .badge-card {
+    background: #fff; border-radius: 18px; padding: 14px 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.04); position: relative;
+    text-align: center;
+  }
+  .badge-card.achieved { box-shadow: 0 0 0 2px #facc15, 0 4px 12px -4px rgba(250, 204, 21, .5); }
+  .badge-card .ribbon {
+    position: absolute; top: 6px; right: 8px;
+    font-size: 10px; font-weight: 700; color: #78350f;
+    background: #fbbf24; border-radius: 999px; padding: 2px 8px;
+  }
+  .badge-card .icon { font-size: 30px; line-height: 1; }
+  .badge-card .title { font-weight: 700; font-size: 13px; color: #1e293b; line-height: 1.2; }
+  .badge-card .desc { font-size: 11px; color: #64748b; line-height: 1.3; min-height: 28px; }
+  .progress { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .progress > div { height: 100%; background: #22c55e; transition: width .2s; }
+  .badge-card .pct { font-size: 10px; color: #64748b; }
+
+  /* ===== timeline ===== */
+  .timeline { display: flex; flex-direction: column; gap: 12px; }
+  .timeline-item { display: flex; gap: 12px; align-items: flex-start; }
+  .timeline-item .dot {
+    width: 36px; height: 36px; flex: 0 0 auto; border-radius: 50%;
+    background: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.06);
+  }
+  .timeline-item .content {
+    flex: 1; background: #fff; border-radius: 14px; padding: 10px 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.04); font-size: 13px; line-height: 1.4; color: #1e293b;
+  }
+  .timeline-item .when { font-size: 11px; color: #94a3b8; margin-bottom: 2px; }
+
+  /* ===== forms ===== */
+  .panel { background: #fff; border-radius: 24px; padding: 22px; box-shadow: 0 12px 28px -12px rgba(0,0,0,.15); }
+  .label { font-size: 12px; color: #64748b; display: block; margin-bottom: 4px; }
+  .input, .select {
+    width: 100%; padding: 10px 14px; border-radius: 14px;
+    border: 1px solid #e2e8f0; background: #fff; outline: none; font-size: 15px;
+  }
+  .input:focus, .select:focus { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .2); }
+  .field + .field { margin-top: 12px; }
+  .checkbox-row { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #475569; }
+  .avatar-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 4px; }
+  .avatar-grid button {
+    aspect-ratio: 1; font-size: 22px; border-radius: 12px;
+    border: 2px solid transparent; background: #f1f5f9;
+  }
+  .avatar-grid button.selected { border-color: #22c55e; background: #ecfdf5; }
+  .form-error { font-size: 13px; color: #b91c1c; background: #fef2f2; border-radius: 12px; padding: 10px 12px; }
+
+  /* ===== center layouts ===== */
+  .center-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  .center-screen .panel { width: 100%; max-width: 380px; }
+  .brand { text-align: center; margin-bottom: 24px; }
+  .brand .logo { font-size: 56px; }
+  .brand h1 { margin: 4px 0 4px; color: #15803d; font-size: 22px; }
+  .brand p { margin: 0; color: #64748b; font-size: 13px; }
+
+  /* ===== misc ===== */
+  .empty { text-align: center; color: #64748b; font-size: 13px; padding: 20px 12px; }
+  .child-switcher { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .child-switcher button {
+    background: rgba(255,255,255,.85); border-radius: 999px; padding: 4px 12px 4px 6px;
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.06);
+  }
+  .child-switcher button.active { background: #16a34a; color: #fff; }
+  .child-switcher button .av { font-size: 18px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; }
+  .row > .grow0 { flex: 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, .4);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    z-index: 100;
+  }
+  .modal { background: #fff; border-radius: 22px; padding: 22px; max-width: 380px; width: 100%; max-height: 90vh; overflow: auto; }
+  .small { font-size: 12px; color: #64748b; }
+  .hr { height: 1px; background: #e2e8f0; margin: 14px 0; border: 0; }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; box-shadow: 0 8px 20px -4px rgba(0,0,0,.3); z-index: 200;
+    animation: toast-in .2s ease-out;
+  }
+  @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+  .nav-back { font-size: 14px; color: #64748b; padding: 4px 0; }
+
+  .point-adjust { display: flex; align-items: center; gap: 4px; }
+  .point-adjust input { width: 60px; padding: 4px 8px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 13px; text-align: center; }
+
+  details.task-edit summary { cursor: pointer; user-select: none; }
+  details.task-edit summary::-webkit-details-marker { display: none; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+"use strict";
+
+// ============================================================
+// Storage
+// ============================================================
+const STORAGE_KEY = "kid-quest-v1";
+const SCHEMA_VERSION = 1;
+
+function emptyState() {
+  return {
+    version: SCHEMA_VERSION,
+    setupComplete: false,
+    parent: { name: "", avatar: "🦊", pin: "" },
+    activeChildId: null,
+    children: [],
+    tasks: [],
+    badges: [],
+    rewards: [],
+    taskLogs: [],
+    redemptions: [],
+    userBadges: [],
+  };
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return emptyState();
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return emptyState();
+    // shallow merge defaults to be tolerant of older saves
+    return Object.assign(emptyState(), parsed);
+  } catch (e) {
+    console.error("load failed", e);
+    return emptyState();
+  }
+}
+
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function uid() {
+  return Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+}
+function now() { return new Date().toISOString(); }
+function escape(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function startOfToday() {
+  const d = new Date(); d.setHours(0, 0, 0, 0); return d;
+}
+function fmtDate(iso) {
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+// ============================================================
+// Seed data (no games / TV)
+// ============================================================
+const SEED_TASKS = [
+  { title: "運動30分鐘", category: "運動", points: 10, type: "daily", requiresApproval: false },
+  { title: "自己上學", category: "學校", points: 10, type: "daily", requiresApproval: false },
+  { title: "唸英文書2頁", category: "閱讀", points: 15, type: "daily", requiresApproval: false },
+  { title: "唸中文橋梁書1章", category: "閱讀", points: 15, type: "daily", requiresApproval: false },
+  { title: "倒垃圾", category: "家務", points: 5, type: "daily", requiresApproval: false },
+  { title: "10點睡覺", category: "健康", points: 50, type: "daily", requiresApproval: false },
+  { title: "念中文哈利波特10個段落", category: "閱讀", points: 15, type: "daily", requiresApproval: false },
+  { title: "走走走去郊山郊遊", category: "運動", points: 30, type: "once", requiresApproval: false },
+  { title: "念一本英文書", category: "閱讀", points: 100, type: "once", requiresApproval: true },
+  { title: "負重5公斤爬個來回10公里的小山", category: "運動", points: 250, type: "once", requiresApproval: true },
+];
+
+const SEED_BADGES = [
+  { title: "給你一個讚", description: "你開始了！", icon: "👍", category: null, target: 1 },
+  { title: "漸入佳境", description: "你已經走在成功的路上囉！", icon: "🏆", category: null, target: 10 },
+  { title: "早睡 Body 好", description: "十點之前給我去睡覺！", icon: "🛏️", category: "健康", target: 10 },
+  { title: "汗水製造工廠廠長", description: "你的排汗量已經足以支援一個小型工廠。", icon: "🏆", category: "運動", target: 30 },
+  { title: "沙發馬鈴薯開始蛻皮", description: "恭喜成功擺脫沙發地心引力。", icon: "🏆", category: "運動", target: 10 },
+  { title: "書蟲入門", description: "十次閱讀打卡，正式成為書蟲。", icon: "📚", category: "閱讀", target: 10 },
+  { title: "家務小幫手", description: "十次家務打卡，家裡更整潔。", icon: "🧹", category: "家務", target: 10 },
+];
+
+const SEED_REWARDS = [
+  { title: "選擇晚餐菜色", cost: 30, requiredBadgeTitle: null, icon: "🍽️" },
+  { title: "挑一本喜歡的書", cost: 80, requiredBadgeTitle: null, icon: "📖" },
+  { title: "跟爸媽出門吃大餐", cost: 200, requiredBadgeTitle: null, icon: "🍜" },
+  { title: "安排一次小旅行", cost: 500, requiredBadgeTitle: null, icon: "🚗" },
+  { title: "買樂高盒組(五千元以內)", cost: 5000, requiredBadgeTitle: null, icon: "🧱" },
+  { title: "找個遊樂園去玩一天", cost: 0, requiredBadgeTitle: "早睡 Body 好", icon: "🎢" },
+  { title: "花錢參加喜歡的運動活動", cost: 0, requiredBadgeTitle: "汗水製造工廠廠長", icon: "🏸" },
+  { title: "參加喜歡的作者簽書會", cost: 0, requiredBadgeTitle: "書蟲入門", icon: "📚" },
+  { title: "偷懶一次不用打掃", cost: 0, requiredBadgeTitle: "家務小幫手", icon: "🛋️" },
+];
+
+const CATEGORIES = ["運動", "學校", "閱讀", "家務", "健康", "其他"];
+const AVATARS = ["🦊", "🐨", "🐯", "🐶", "🐱", "🐼", "🦁", "🐵", "🐰", "🐻", "🦄", "🦉"];
+
+// ============================================================
+// State
+// ============================================================
+let state = load();
+let view = state.setupComplete ? "child" : "onboarding";
+let parentTab = "approvals";
+let childTab = "tasks";
+let modal = null; // { type, ...payload }
+let toast = null;
+let toastTimer = null;
+
+function setView(v) { view = v; render(); }
+function setChildTab(t) { childTab = t; render(); }
+function setParentTab(t) { parentTab = t; render(); }
+function setModal(m) { modal = m; render(); }
+function showToast(msg, ms = 1800) {
+  toast = msg;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast = null; render(); }, ms);
+  render();
+}
+
+function currentChild() {
+  return state.children.find((c) => c.id === state.activeChildId) || state.children[0];
+}
+
+// ============================================================
+// Domain logic
+// ============================================================
+function applySetup({ parentName, parentAvatar, parentPin, childName, childAvatar }) {
+  state = emptyState();
+  state.parent = { name: parentName.trim(), avatar: parentAvatar, pin: String(parentPin) };
+  const childId = uid();
+  state.children = [{ id: childId, name: childName.trim(), avatar: childAvatar, points: 0 }];
+  state.activeChildId = childId;
+  state.tasks = SEED_TASKS.map((t) => ({ ...t, id: uid(), active: true }));
+  state.badges = SEED_BADGES.map((b) => ({ ...b, id: uid(), active: true }));
+  state.rewards = SEED_REWARDS.map((r) => {
+    const matched = r.requiredBadgeTitle ? state.badges.find((b) => b.title === r.requiredBadgeTitle) : null;
+    const out = { id: uid(), title: r.title, cost: r.cost, requiredBadgeId: matched ? matched.id : null, icon: r.icon, active: true };
+    return out;
+  });
+  state.setupComplete = true;
+  save();
+  view = "child";
+  render();
+}
+
+function awardPoints(childId, delta) {
+  const c = state.children.find((c) => c.id === childId);
+  if (c) c.points = Math.max(0, c.points + delta);
+}
+
+function advanceBadges(childId, category) {
+  state.badges
+    .filter((b) => b.active && (!b.category || b.category === category))
+    .forEach((b) => {
+      let ub = state.userBadges.find((u) => u.childId === childId && u.badgeId === b.id);
+      if (!ub) {
+        ub = { childId, badgeId: b.id, progress: 0, achievedAt: null };
+        state.userBadges.push(ub);
+      }
+      ub.progress += 1;
+      if (!ub.achievedAt && ub.progress >= b.target) ub.achievedAt = now();
+    });
+}
+
+function checkin(taskId) {
+  const child = currentChild();
+  if (!child) return;
+  const task = state.tasks.find((t) => t.id === taskId);
+  if (!task || !task.active) return;
+
+  // 每日任務、不需審核：今天只能一次
+  if (task.type === "daily" && !task.requiresApproval) {
+    const sod = startOfToday();
+    const already = state.taskLogs.some(
+      (l) => l.childId === child.id && l.taskId === task.id && l.status !== "rejected" && new Date(l.completedAt) >= sod
+    );
+    if (already) { showToast("今天已經打卡囉"); return; }
+  }
+
+  if (task.requiresApproval) {
+    state.taskLogs.push({
+      id: uid(), childId: child.id, taskId, status: "pending",
+      points: 0, completedAt: now(), decidedAt: null,
+    });
+    save();
+    showToast("已送出，等家長審核 ✨");
+  } else {
+    state.taskLogs.push({
+      id: uid(), childId: child.id, taskId, status: "approved",
+      points: task.points, completedAt: now(), decidedAt: now(),
+    });
+    awardPoints(child.id, task.points);
+    advanceBadges(child.id, task.category);
+    save();
+    showToast(`+ ${task.points} 點 🎉`);
+  }
+  render();
+}
+
+function approveLog(logId) {
+  const log = state.taskLogs.find((l) => l.id === logId);
+  if (!log || log.status !== "pending") return;
+  const task = state.tasks.find((t) => t.id === log.taskId);
+  log.status = "approved";
+  log.points = task ? task.points : 0;
+  log.decidedAt = now();
+  awardPoints(log.childId, log.points);
+  if (task) advanceBadges(log.childId, task.category);
+  save();
+  showToast("已通過 ✅");
+  render();
+}
+
+function rejectLog(logId) {
+  const log = state.taskLogs.find((l) => l.id === logId);
+  if (!log) return;
+  log.status = "rejected";
+  log.points = 0;
+  log.decidedAt = now();
+  save();
+  render();
+}
+
+function redeemReward(rewardId) {
+  const child = currentChild();
+  const reward = state.rewards.find((r) => r.id === rewardId);
+  if (!child || !reward) return;
+  if (reward.requiredBadgeId) {
+    const ub = state.userBadges.find((u) => u.childId === child.id && u.badgeId === reward.requiredBadgeId);
+    if (!ub || !ub.achievedAt) { showToast("尚未達成所需徽章"); return; }
+  }
+  if (child.points < reward.cost) { showToast("點數不足"); return; }
+  child.points -= reward.cost;
+  state.redemptions.push({
+    id: uid(), childId: child.id, rewardId, cost: reward.cost,
+    status: "pending", redeemedAt: now(),
+  });
+  save();
+  showToast("已送出兌換 🎁");
+  render();
+}
+
+function adjustChildPoints(childId, delta) {
+  const c = state.children.find((c) => c.id === childId);
+  if (!c) return;
+  c.points = Math.max(0, c.points + delta);
+  save();
+  render();
+}
+
+function addChild(name, avatar) {
+  if (!name.trim()) return;
+  const id = uid();
+  state.children.push({ id, name: name.trim(), avatar, points: 0 });
+  if (!state.activeChildId) state.activeChildId = id;
+  save();
+  render();
+}
+
+function deleteChild(childId) {
+  state.children = state.children.filter((c) => c.id !== childId);
+  state.taskLogs = state.taskLogs.filter((l) => l.childId !== childId);
+  state.redemptions = state.redemptions.filter((r) => r.childId !== childId);
+  state.userBadges = state.userBadges.filter((u) => u.childId !== childId);
+  if (state.activeChildId === childId) state.activeChildId = state.children[0]?.id || null;
+  save();
+  render();
+}
+
+function addTask(t) {
+  state.tasks.push({ id: uid(), active: true, ...t });
+  save();
+  render();
+}
+function updateTask(id, patch) {
+  const t = state.tasks.find((x) => x.id === id);
+  if (t) Object.assign(t, patch);
+  save();
+  render();
+}
+function deleteTask(id) {
+  state.tasks = state.tasks.filter((t) => t.id !== id);
+  save();
+  render();
+}
+
+function addBadge(b) { state.badges.push({ id: uid(), active: true, ...b }); save(); render(); }
+function updateBadge(id, patch) { const b = state.badges.find((x) => x.id === id); if (b) Object.assign(b, patch); save(); render(); }
+function deleteBadge(id) {
+  state.badges = state.badges.filter((b) => b.id !== id);
+  state.userBadges = state.userBadges.filter((u) => u.badgeId !== id);
+  state.rewards.forEach((r) => { if (r.requiredBadgeId === id) r.requiredBadgeId = null; });
+  save(); render();
+}
+
+function addReward(r) { state.rewards.push({ id: uid(), active: true, ...r }); save(); render(); }
+function updateReward(id, patch) { const r = state.rewards.find((x) => x.id === id); if (r) Object.assign(r, patch); save(); render(); }
+function deleteReward(id) { state.rewards = state.rewards.filter((r) => r.id !== id); save(); render(); }
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0, 10);
+  a.href = url; a.download = `kid-quest-backup-${stamp}.json`; a.click();
+  URL.revokeObjectURL(url);
+  showToast("備份已下載");
+}
+
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.children)) throw new Error("格式不正確");
+      state = Object.assign(emptyState(), parsed);
+      save();
+      showToast("匯入成功");
+      view = state.setupComplete ? "child" : "onboarding";
+      render();
+    } catch (err) {
+      alert("匯入失敗：" + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetAll() {
+  if (!confirm("確定要清除所有資料？此動作無法復原。建議先「匯出備份」。")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = emptyState();
+  view = "onboarding";
+  render();
+}
+
+// ============================================================
+// Views
+// ============================================================
+function onboardingView() {
+  return `
+    <div class="center-screen">
+      <div style="width:100%;max-width:380px">
+        <div class="brand"><div class="logo">🐨</div><h1>島民冒險島</h1><p>家庭任務 × 點數兌換</p></div>
+        <form class="panel" data-form="onboarding">
+          <div class="field">
+            <label class="label">家庭成員 — 你（家長）</label>
+            <input class="input" name="parentName" placeholder="例：把拔 / 媽媽" required />
+          </div>
+          <div class="field">
+            <label class="label">家長頭貼</label>
+            <div class="avatar-grid" data-grid="parentAvatar">
+              ${AVATARS.map((a, i) => `<button type="button" class="${i === 0 ? "selected" : ""}" data-value="${a}">${a}</button>`).join("")}
+            </div>
+            <input type="hidden" name="parentAvatar" value="🦊" />
+          </div>
+          <div class="field">
+            <label class="label">家長 PIN（4-8 位數字，進家長後台時用）</label>
+            <input class="input" name="parentPin" required inputmode="numeric" pattern="\\d{4,8}" placeholder="例如 1234" />
+          </div>
+          <hr class="hr" />
+          <div class="field">
+            <label class="label">第一個小孩暱稱</label>
+            <input class="input" name="childName" placeholder="例：Frank" required />
+          </div>
+          <div class="field">
+            <label class="label">小孩頭貼</label>
+            <div class="avatar-grid" data-grid="childAvatar">
+              ${AVATARS.map((a, i) => `<button type="button" class="${i === 1 ? "selected" : ""}" data-value="${a}">${a}</button>`).join("")}
+            </div>
+            <input type="hidden" name="childAvatar" value="🐨" />
+          </div>
+          <div class="field" style="margin-top:18px">
+            <button type="submit" class="btn primary" style="width:100%;padding:12px">開始冒險</button>
+          </div>
+          <p class="small" style="margin-top:12px;text-align:center">
+            資料只存在這台裝置的瀏覽器，記得在家長後台「匯出備份」。
+          </p>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+function headerHTML(profile, badge) {
+  const total = profile.role === "parent" ? "" : `<span class="points-pill">💰 ${profile.points}</span>`;
+  const right = profile.role === "parent"
+    ? `<button class="btn ghost small" data-action="set-view" data-value="child">回小孩頁</button>`
+    : `<button class="btn ghost small" data-action="open-parent">家長後台</button>`;
+  return `
+    <div class="header">
+      <div class="avatar">${escape(profile.avatar)}</div>
+      <div class="info">
+        <div class="name">${escape(profile.name)}${badge ? `<span class="badge">${escape(badge)}</span>` : ""}</div>
+        <div class="id">ID: ${escape(profile.id ? profile.id.slice(0, 8) : "parent")}…</div>
+      </div>
+      <div class="actions">${total}${right}</div>
+    </div>
+  `;
+}
+
+function tabsHTML(items, current, dataAttr) {
+  return `
+    <div class="tabs">
+      ${items.map((it) => `
+        <button class="tab ${current === it.key ? "active" : ""}" data-action="${dataAttr}" data-value="${it.key}">
+          <span>${it.icon}</span><span>${escape(it.label)}</span>
+        </button>`).join("")}
+    </div>
+  `;
+}
+
+function childSwitcherHTML() {
+  if (state.children.length <= 1) return "";
+  return `
+    <div class="child-switcher">
+      ${state.children.map((c) => `
+        <button class="${c.id === state.activeChildId ? "active" : ""}" data-action="switch-child" data-id="${c.id}">
+          <span class="av">${escape(c.avatar)}</span><span>${escape(c.name)}</span>
+        </button>`).join("")}
+    </div>
+  `;
+}
+
+function childView() {
+  const child = currentChild();
+  if (!child) {
+    return `<div class="app">
+      ${headerHTML({ name: state.parent.name || "家長", avatar: state.parent.avatar, role: "parent" }, "家長")}
+      <div class="section"><h2>還沒有小孩帳號</h2><p class="small">請進「家長後台」新增。</p></div>
+    </div>`;
+  }
+  const profile = { ...child, role: "child" };
+  const tabs = [
+    { key: "tasks", icon: "📝", label: "任務與兌換" },
+    { key: "badges", icon: "🏅", label: "我的徽章" },
+    { key: "timeline", icon: "📜", label: "時間軸" },
+  ];
+  let body = "";
+  if (childTab === "tasks") body = tasksTabHTML(child) + rewardsTabHTML(child);
+  else if (childTab === "badges") body = badgesTabHTML(child);
+  else if (childTab === "timeline") body = timelineTabHTML(child);
+  return `<div class="app">
+    ${childSwitcherHTML()}
+    ${headerHTML(profile)}
+    ${tabsHTML(tabs, childTab, "set-child-tab")}
+    ${body}
+  </div>`;
+}
+
+function tasksTabHTML(child) {
+  const sod = startOfToday();
+  const todayCount = (taskId) => state.taskLogs.filter(
+    (l) => l.childId === child.id && l.taskId === taskId && l.status !== "rejected" && new Date(l.completedAt) >= sod
+  ).length;
+  const totalCount = (taskId) => state.taskLogs.filter(
+    (l) => l.childId === child.id && l.taskId === taskId && l.status === "approved"
+  ).length;
+
+  const renderGroup = (title, icon, list, isDaily) => {
+    if (list.length === 0) return "";
+    return `
+      <section class="section">
+        <h2>${icon} ${escape(title)}</h2>
+        ${list.map((t) => {
+          const today = todayCount(t.id);
+          const total = totalCount(t.id);
+          const dailyLocked = isDaily && !t.requiresApproval && today > 0;
+          return `
+            <div class="item-card">
+              <div class="tag-stack">
+                <span class="tag blue">${isDaily ? "日常" : "特殊"}</span>
+                <span class="tag purple">${escape(t.category)}</span>
+              </div>
+              <div class="body">
+                <div class="title">${escape(t.title)}</div>
+                <div class="meta">
+                  <span class="points-mini">💰 ${t.points}</span>
+                  <span>累計：${total} 次</span>
+                  ${t.requiresApproval ? '<span class="approval">需審核</span>' : ""}
+                </div>
+              </div>
+              <button class="btn ${dailyLocked ? "muted" : "primary"}" ${dailyLocked ? "disabled" : ""} data-action="checkin" data-id="${t.id}">
+                ${dailyLocked ? "今日已打卡" : "打卡"}
+              </button>
+            </div>
+          `;
+        }).join("")}
+      </section>
+    `;
+  };
+
+  const tasks = state.tasks.filter((t) => t.active);
+  if (tasks.length === 0) {
+    return `<div class="section"><div class="empty">家長還沒有建立任務 🐣</div></div>`;
+  }
+  return renderGroup("每日任務", "📝", tasks.filter((t) => t.type === "daily"), true)
+       + renderGroup("特殊任務", "🌟", tasks.filter((t) => t.type === "once"), false);
+}
+
+function rewardsTabHTML(child) {
+  const rewards = state.rewards.filter((r) => r.active);
+  if (rewards.length === 0) return "";
+  const badgeMap = Object.fromEntries(state.badges.map((b) => [b.id, b]));
+  return `
+    <section class="section">
+      <h2 class="pink">🎁 哩數兌換</h2>
+      ${rewards.map((r) => {
+        const reqBadge = r.requiredBadgeId ? badgeMap[r.requiredBadgeId] : null;
+        const ub = reqBadge ? state.userBadges.find((u) => u.childId === child.id && u.badgeId === reqBadge.id) : null;
+        const badgeOk = !reqBadge || (ub && ub.achievedAt);
+        const enoughPoints = child.points >= r.cost;
+        const canRedeem = badgeOk && enoughPoints;
+        const label = !enoughPoints ? "不足" : !badgeOk ? "未解" : "兌換";
+        return `
+          <div class="item-card">
+            <div class="reward-icon">${escape(r.icon)}</div>
+            <div class="body">
+              <div class="title">${escape(r.title)}</div>
+              <div class="meta">
+                ${reqBadge
+                  ? `<span style="color:${badgeOk ? "#15803d" : "#e11d48"}">${escape(reqBadge.icon)} 需 ${escape(reqBadge.title)}</span>`
+                  : `<span class="points-mini">💰 ${r.cost} 點</span>`}
+              </div>
+            </div>
+            <button class="btn ${canRedeem ? "yellow" : "muted"}" ${canRedeem ? "" : "disabled"} data-action="redeem" data-id="${r.id}">
+              ${label}
+            </button>
+          </div>
+        `;
+      }).join("")}
+    </section>
+  `;
+}
+
+function badgesTabHTML(child) {
+  const badges = state.badges.filter((b) => b.active);
+  if (badges.length === 0) return `<section class="section"><div class="empty">還沒有徽章 🏅</div></section>`;
+  return `
+    <section class="section">
+      <h2 class="purple">🏅 我的徽章冊</h2>
+      <div class="badge-grid">
+        ${badges.map((b) => {
+          const ub = state.userBadges.find((u) => u.childId === child.id && u.badgeId === b.id);
+          const progress = ub ? ub.progress : 0;
+          const achieved = !!(ub && ub.achievedAt);
+          const pct = Math.min(100, (progress / b.target) * 100);
+          return `
+            <div class="badge-card ${achieved ? "achieved" : ""}">
+              ${achieved ? '<span class="ribbon">已達成</span>' : ""}
+              <div class="icon">${escape(b.icon)}</div>
+              <div class="title">${escape(b.title)}</div>
+              <div class="desc">${escape(b.description || "")}</div>
+              <div class="progress"><div style="width:${pct}%"></div></div>
+              <div class="pct">${progress}/${b.target}</div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function timelineTabHTML(child) {
+  const taskById = Object.fromEntries(state.tasks.map((t) => [t.id, t]));
+  const rewardById = Object.fromEntries(state.rewards.map((r) => [r.id, r]));
+  const items = [
+    ...state.taskLogs.filter((l) => l.childId === child.id).map((l) => ({
+      id: "t-" + l.id, kind: "task", at: l.completedAt,
+      title: taskById[l.taskId]?.title || "(任務已刪)",
+      points: l.points, status: l.status,
+    })),
+    ...state.redemptions.filter((r) => r.childId === child.id).map((r) => ({
+      id: "r-" + r.id, kind: "redeem", at: r.redeemedAt,
+      title: rewardById[r.rewardId]?.title || "(商品已刪)",
+      points: r.cost,
+    })),
+  ].sort((a, b) => +new Date(b.at) - +new Date(a.at));
+
+  if (items.length === 0) return `<section class="section"><div class="empty">還沒有冒險紀錄 📜</div></section>`;
+  const renderText = (it) => {
+    if (it.kind === "task") {
+      if (it.status === "pending") return `送出打卡「<b>${escape(it.title)}</b>」，等待家長審核`;
+      if (it.status === "rejected") return `打卡「<b>${escape(it.title)}</b>」未通過`;
+      return `完成任務「<b>${escape(it.title)}</b>」，獲得 <b>${it.points}</b> 點`;
+    }
+    return `兌換了商品：<b>${escape(it.title)}</b>（- ${it.points} 點）`;
+  };
+  const dot = (it) => it.kind === "redeem" ? "🎁" : it.status === "pending" ? "⏳" : it.status === "rejected" ? "❌" : "💰";
+  return `
+    <section class="section">
+      <h2>📜 島民冒險紀錄</h2>
+      <div class="timeline">
+        ${items.map((it) => `
+          <div class="timeline-item">
+            <div class="dot">${dot(it)}</div>
+            <div class="content">
+              <div class="when">${fmtDate(it.at)}</div>
+              <div>${renderText(it)}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function parentView() {
+  const parentProfile = { name: state.parent.name || "家長", avatar: state.parent.avatar, role: "parent" };
+  const pendingCount = state.taskLogs.filter((l) => l.status === "pending").length;
+  const tabs = [
+    { key: "approvals", icon: "✅", label: `待審核 (${pendingCount})` },
+    { key: "kids", icon: "🧒", label: "小孩" },
+    { key: "tasks", icon: "📋", label: "任務" },
+    { key: "badges", icon: "🏅", label: "徽章" },
+    { key: "rewards", icon: "🎁", label: "兌換" },
+    { key: "data", icon: "💾", label: "資料" },
+  ];
+  let body = "";
+  if (parentTab === "approvals") body = approvalsTabHTML();
+  else if (parentTab === "kids") body = kidsTabHTML();
+  else if (parentTab === "tasks") body = tasksAdminHTML();
+  else if (parentTab === "badges") body = badgesAdminHTML();
+  else if (parentTab === "rewards") body = rewardsAdminHTML();
+  else if (parentTab === "data") body = dataTabHTML();
+  return `<div class="app">
+    ${headerHTML(parentProfile, "家長")}
+    ${tabsHTML(tabs, parentTab, "set-parent-tab")}
+    ${body}
+  </div>`;
+}
+
+function approvalsTabHTML() {
+  const taskById = Object.fromEntries(state.tasks.map((t) => [t.id, t]));
+  const childById = Object.fromEntries(state.children.map((c) => [c.id, c]));
+  const pending = state.taskLogs
+    .filter((l) => l.status === "pending")
+    .sort((a, b) => +new Date(b.completedAt) - +new Date(a.completedAt));
+  return `
+    <section class="section">
+      <h2>✅ 待審核打卡</h2>
+      ${pending.length === 0 ? `<div class="empty">目前沒有待審核項目 ✨</div>` : pending.map((l) => {
+        const t = taskById[l.taskId]; const c = childById[l.childId];
+        return `
+          <div class="item-card">
+            <div class="body">
+              <div class="meta"><span>${fmtDate(l.completedAt)}</span></div>
+              <div class="title"><b>${escape(c?.name || "?")}</b> 送出「${escape(t?.title || "(已刪)")}」(${t?.points || 0} 點)</div>
+            </div>
+            <button class="btn primary small" data-action="approve" data-id="${l.id}">通過</button>
+            <button class="btn danger small" data-action="reject" data-id="${l.id}">駁回</button>
+          </div>
+        `;
+      }).join("")}
+    </section>
+  `;
+}
+
+function kidsTabHTML() {
+  return `
+    <section class="section">
+      <div class="header-row">
+        <h2>🧒 小孩</h2>
+        <button class="btn primary small" data-action="open-modal" data-value="add-child">+ 新增</button>
+      </div>
+      ${state.children.length === 0 ? `<div class="empty">還沒有小孩，點上面新增。</div>` : state.children.map((c) => `
+        <div class="item-card">
+          <div class="reward-icon">${escape(c.avatar)}</div>
+          <div class="body">
+            <div class="title">${escape(c.name)}</div>
+            <div class="meta"><span class="points-mini">💰 ${c.points}</span></div>
+          </div>
+          <form class="point-adjust" data-form="adjust-points" data-id="${c.id}">
+            <input type="number" name="delta" value="10" />
+            <button class="btn small primary" type="submit">加減</button>
+          </form>
+          <button class="btn ghost small" data-action="delete-child" data-id="${c.id}">刪</button>
+        </div>
+      `).join("")}
+    </section>
+  `;
+}
+
+function tasksAdminHTML() {
+  return `
+    <section class="section">
+      <div class="header-row">
+        <h2>📋 任務管理</h2>
+        <button class="btn primary small" data-action="open-modal" data-value="add-task">+ 新增</button>
+      </div>
+      ${state.tasks.length === 0 ? `<div class="empty">還沒有任務</div>` : state.tasks.map((t) => `
+        <div class="item-card ${!t.active ? "dim" : ""}">
+          <div class="tag-stack">
+            <span class="tag blue">${t.type === "daily" ? "日常" : "特殊"}</span>
+            <span class="tag purple">${escape(t.category)}</span>
+          </div>
+          <div class="body">
+            <div class="title">${escape(t.title)}</div>
+            <div class="meta">
+              <span class="points-mini">💰 ${t.points}</span>
+              ${t.requiresApproval ? '<span class="approval">需審核</span>' : ""}
+            </div>
+          </div>
+          <button class="btn ghost small" data-action="toggle-task" data-id="${t.id}">${t.active ? "停用" : "啟用"}</button>
+          <button class="btn ghost small" data-action="delete-task" data-id="${t.id}">刪</button>
+        </div>
+      `).join("")}
+    </section>
+  `;
+}
+
+function badgesAdminHTML() {
+  return `
+    <section class="section">
+      <div class="header-row">
+        <h2 class="purple">🏅 徽章管理</h2>
+        <button class="btn primary small" data-action="open-modal" data-value="add-badge">+ 新增</button>
+      </div>
+      ${state.badges.length === 0 ? `<div class="empty">還沒有徽章</div>` : state.badges.map((b) => `
+        <div class="item-card ${!b.active ? "dim" : ""}">
+          <div class="reward-icon">${escape(b.icon)}</div>
+          <div class="body">
+            <div class="title">${escape(b.title)}</div>
+            <div class="meta">
+              <span>${b.category ? escape(b.category) : "任意分類"}</span>
+              <span>目標 ${b.target} 次</span>
+            </div>
+          </div>
+          <button class="btn ghost small" data-action="toggle-badge" data-id="${b.id}">${b.active ? "停用" : "啟用"}</button>
+          <button class="btn ghost small" data-action="delete-badge" data-id="${b.id}">刪</button>
+        </div>
+      `).join("")}
+    </section>
+  `;
+}
+
+function rewardsAdminHTML() {
+  const badgeMap = Object.fromEntries(state.badges.map((b) => [b.id, b]));
+  return `
+    <section class="section">
+      <div class="header-row">
+        <h2 class="pink">🎁 兌換項目</h2>
+        <button class="btn primary small" data-action="open-modal" data-value="add-reward">+ 新增</button>
+      </div>
+      ${state.rewards.length === 0 ? `<div class="empty">還沒有兌換項目</div>` : state.rewards.map((r) => {
+        const reqBadge = r.requiredBadgeId ? badgeMap[r.requiredBadgeId] : null;
+        return `
+          <div class="item-card ${!r.active ? "dim" : ""}">
+            <div class="reward-icon">${escape(r.icon)}</div>
+            <div class="body">
+              <div class="title">${escape(r.title)}</div>
+              <div class="meta">
+                ${reqBadge ? `<span>${escape(reqBadge.icon)} 需 ${escape(reqBadge.title)}</span>` : `<span class="points-mini">💰 ${r.cost} 點</span>`}
+              </div>
+            </div>
+            <button class="btn ghost small" data-action="toggle-reward" data-id="${r.id}">${r.active ? "停用" : "啟用"}</button>
+            <button class="btn ghost small" data-action="delete-reward" data-id="${r.id}">刪</button>
+          </div>
+        `;
+      }).join("")}
+    </section>
+  `;
+}
+
+function dataTabHTML() {
+  return `
+    <section class="section">
+      <h2>💾 資料備份</h2>
+      <p class="small">這個 App 的資料只存在本機瀏覽器。換手機 / 清快取會清掉。建議每週按一次「匯出備份」存到雲端硬碟。</p>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn primary small" data-action="export">匯出備份 (.json)</button>
+        <label class="btn yellow small">
+          匯入備份
+          <input type="file" accept="application/json" style="display:none" data-action="import" />
+        </label>
+        <button class="btn danger small" data-action="reset-all">清除全部資料</button>
+      </div>
+      <hr class="hr" />
+      <h2>👤 家長設定</h2>
+      <form data-form="parent-edit">
+        <div class="row">
+          <div>
+            <label class="label">家長暱稱</label>
+            <input class="input" name="parentName" value="${escape(state.parent.name)}" required />
+          </div>
+          <div class="grow0">
+            <label class="label">頭貼</label>
+            <select class="select" name="parentAvatar">
+              ${AVATARS.map((a) => `<option value="${a}" ${a === state.parent.avatar ? "selected" : ""}>${a}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label">PIN（4-8 位數字）</label>
+          <input class="input" name="parentPin" inputmode="numeric" pattern="\\d{4,8}" value="${escape(state.parent.pin)}" required />
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn primary small" type="submit">儲存</button>
+        </div>
+      </form>
+    </section>
+  `;
+}
+
+function modalHTML() {
+  if (!modal) return "";
+  let inner = "";
+  if (modal.type === "pin") {
+    inner = `
+      <h2 style="margin:0 0 12px">🔒 輸入家長 PIN</h2>
+      <form data-form="pin-check">
+        <input class="input" name="pin" inputmode="numeric" autocomplete="off" autofocus required pattern="\\d{4,8}" />
+        ${modal.error ? `<p class="form-error" style="margin-top:8px">${escape(modal.error)}</p>` : ""}
+        <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+          <button type="button" class="btn ghost" data-action="close-modal">取消</button>
+          <button type="submit" class="btn primary">確定</button>
+        </div>
+      </form>
+    `;
+  } else if (modal.type === "add-child") {
+    inner = `
+      <h2 style="margin:0 0 12px">+ 新增小孩</h2>
+      <form data-form="add-child">
+        <div class="field">
+          <label class="label">暱稱</label>
+          <input class="input" name="name" required />
+        </div>
+        <div class="field">
+          <label class="label">頭貼</label>
+          <div class="avatar-grid" data-grid="childAvatar">
+            ${AVATARS.map((a, i) => `<button type="button" class="${i === 0 ? "selected" : ""}" data-value="${a}">${a}</button>`).join("")}
+          </div>
+          <input type="hidden" name="avatar" value="🦊" />
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+          <button type="button" class="btn ghost" data-action="close-modal">取消</button>
+          <button type="submit" class="btn primary">建立</button>
+        </div>
+      </form>
+    `;
+  } else if (modal.type === "add-task") {
+    inner = `
+      <h2 style="margin:0 0 12px">+ 新增任務</h2>
+      <form data-form="add-task">
+        <div class="field"><label class="label">標題</label><input class="input" name="title" required /></div>
+        <div class="row">
+          <div><label class="label">分類</label>
+            <select class="select" name="category">${CATEGORIES.map((c) => `<option>${c}</option>`).join("")}</select>
+          </div>
+          <div><label class="label">點數</label><input class="input" name="points" type="number" min="0" value="10" required /></div>
+        </div>
+        <div class="field">
+          <label class="label">類型</label>
+          <select class="select" name="type">
+            <option value="daily">每日（一天一次）</option>
+            <option value="once">特殊（不限頻率）</option>
+          </select>
+        </div>
+        <label class="checkbox-row" style="margin-top:8px">
+          <input type="checkbox" name="requiresApproval" /> 需家長審核
+        </label>
+        <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+          <button type="button" class="btn ghost" data-action="close-modal">取消</button>
+          <button type="submit" class="btn primary">新增</button>
+        </div>
+      </form>
+    `;
+  } else if (modal.type === "add-badge") {
+    inner = `
+      <h2 style="margin:0 0 12px">+ 新增徽章</h2>
+      <form data-form="add-badge">
+        <div class="field"><label class="label">徽章名稱</label><input class="input" name="title" required /></div>
+        <div class="field"><label class="label">說明</label><input class="input" name="description" /></div>
+        <div class="row">
+          <div><label class="label">圖示 emoji</label><input class="input" name="icon" value="🏆" required /></div>
+          <div><label class="label">分類（可空 = 任意）</label>
+            <select class="select" name="category">
+              <option value="">（任意分類）</option>
+              ${CATEGORIES.map((c) => `<option>${c}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="field"><label class="label">目標次數</label><input class="input" name="target" type="number" min="1" value="10" required /></div>
+        <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+          <button type="button" class="btn ghost" data-action="close-modal">取消</button>
+          <button type="submit" class="btn primary">新增</button>
+        </div>
+      </form>
+    `;
+  } else if (modal.type === "add-reward") {
+    inner = `
+      <h2 style="margin:0 0 12px">+ 新增兌換項目</h2>
+      <form data-form="add-reward">
+        <div class="field"><label class="label">項目名稱</label><input class="input" name="title" required /></div>
+        <div class="row">
+          <div><label class="label">圖示 emoji</label><input class="input" name="icon" value="🎁" required /></div>
+          <div><label class="label">點數成本</label><input class="input" name="cost" type="number" min="0" value="50" required /></div>
+        </div>
+        <div class="field">
+          <label class="label">需要徽章（可選）</label>
+          <select class="select" name="requiredBadgeId">
+            <option value="">（不需要）</option>
+            ${state.badges.map((b) => `<option value="${b.id}">${escape(b.icon)} ${escape(b.title)}</option>`).join("")}
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+          <button type="button" class="btn ghost" data-action="close-modal">取消</button>
+          <button type="submit" class="btn primary">新增</button>
+        </div>
+      </form>
+    `;
+  }
+  return `<div class="modal-bg" data-action="modal-bg"><div class="modal" data-modal>${inner}</div></div>`;
+}
+
+// ============================================================
+// Render
+// ============================================================
+function render() {
+  const root = document.getElementById("app");
+  let html = "";
+  if (view === "onboarding") html = onboardingView();
+  else if (view === "parent") html = parentView();
+  else html = childView();
+  html += modalHTML();
+  if (toast) html += `<div class="toast">${escape(toast)}</div>`;
+  root.innerHTML = html;
+  attachAvatarGrids();
+}
+
+function attachAvatarGrids() {
+  document.querySelectorAll("[data-grid]").forEach((grid) => {
+    const targetName = grid.getAttribute("data-grid");
+    grid.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      grid.querySelectorAll("button").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      const hidden = grid.parentElement.querySelector(`input[name="${targetName}"]`);
+      if (hidden) hidden.value = btn.dataset.value;
+    });
+  });
+}
+
+// ============================================================
+// Event delegation
+// ============================================================
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-action]");
+  if (!t) return;
+  const action = t.dataset.action;
+  const id = t.dataset.id;
+  const value = t.dataset.value;
+
+  if (action === "set-child-tab") setChildTab(value);
+  else if (action === "set-parent-tab") setParentTab(value);
+  else if (action === "set-view") setView(value);
+  else if (action === "switch-child") { state.activeChildId = id; save(); render(); }
+  else if (action === "open-parent") {
+    if (!state.parent.pin) { setView("parent"); return; }
+    setModal({ type: "pin" });
+  }
+  else if (action === "checkin") checkin(id);
+  else if (action === "redeem") redeemReward(id);
+  else if (action === "approve") approveLog(id);
+  else if (action === "reject") rejectLog(id);
+  else if (action === "delete-child") {
+    const c = state.children.find((x) => x.id === id);
+    if (c && confirm(`確定刪除 ${c.name}？相關紀錄會一併刪除。`)) deleteChild(id);
+  }
+  else if (action === "open-modal") setModal({ type: value });
+  else if (action === "close-modal" || action === "modal-bg") {
+    if (action === "modal-bg" && e.target.closest("[data-modal]")) return; // ignore inner clicks
+    setModal(null);
+  }
+  else if (action === "toggle-task") {
+    const x = state.tasks.find((t) => t.id === id);
+    if (x) updateTask(id, { active: !x.active });
+  }
+  else if (action === "delete-task") {
+    if (confirm("確定刪除這個任務？歷史打卡紀錄不會被清除，但會顯示「任務已刪」。")) deleteTask(id);
+  }
+  else if (action === "toggle-badge") {
+    const x = state.badges.find((b) => b.id === id);
+    if (x) updateBadge(id, { active: !x.active });
+  }
+  else if (action === "delete-badge") {
+    if (confirm("確定刪除這個徽章？相關進度會一併清除。")) deleteBadge(id);
+  }
+  else if (action === "toggle-reward") {
+    const x = state.rewards.find((r) => r.id === id);
+    if (x) updateReward(id, { active: !x.active });
+  }
+  else if (action === "delete-reward") {
+    if (confirm("確定刪除這個兌換項目？")) deleteReward(id);
+  }
+  else if (action === "export") exportData();
+  else if (action === "reset-all") resetAll();
+});
+
+document.addEventListener("change", (e) => {
+  const t = e.target.closest("[data-action]");
+  if (!t) return;
+  if (t.dataset.action === "import" && t.files && t.files[0]) {
+    importData(t.files[0]);
+    t.value = "";
+  }
+});
+
+document.addEventListener("submit", (e) => {
+  const form = e.target.closest("[data-form]");
+  if (!form) return;
+  e.preventDefault();
+  const fd = new FormData(form);
+  const get = (k) => fd.get(k);
+  const formType = form.dataset.form;
+
+  if (formType === "onboarding") {
+    applySetup({
+      parentName: get("parentName"),
+      parentAvatar: get("parentAvatar"),
+      parentPin: get("parentPin"),
+      childName: get("childName"),
+      childAvatar: get("childAvatar"),
+    });
+  } else if (formType === "pin-check") {
+    if (String(get("pin")) === String(state.parent.pin)) {
+      setModal(null);
+      setView("parent");
+    } else {
+      setModal({ type: "pin", error: "PIN 不對，再試一次" });
+    }
+  } else if (formType === "add-child") {
+    addChild(get("name"), get("avatar"));
+    setModal(null);
+  } else if (formType === "add-task") {
+    addTask({
+      title: String(get("title")).trim(),
+      category: String(get("category")),
+      points: Math.max(0, parseInt(get("points") || "0", 10)),
+      type: get("type") === "once" ? "once" : "daily",
+      requiresApproval: get("requiresApproval") === "on",
+    });
+    setModal(null);
+  } else if (formType === "add-badge") {
+    addBadge({
+      title: String(get("title")).trim(),
+      description: String(get("description") || ""),
+      icon: String(get("icon") || "🏆"),
+      category: get("category") || null,
+      target: Math.max(1, parseInt(get("target") || "1", 10)),
+    });
+    setModal(null);
+  } else if (formType === "add-reward") {
+    addReward({
+      title: String(get("title")).trim(),
+      cost: Math.max(0, parseInt(get("cost") || "0", 10)),
+      icon: String(get("icon") || "🎁"),
+      requiredBadgeId: get("requiredBadgeId") || null,
+    });
+    setModal(null);
+  } else if (formType === "adjust-points") {
+    const childId = form.dataset.id;
+    const delta = parseInt(get("delta") || "0", 10);
+    if (Number.isFinite(delta)) adjustChildPoints(childId, delta);
+  } else if (formType === "parent-edit") {
+    state.parent.name = String(get("parentName")).trim();
+    state.parent.avatar = String(get("parentAvatar"));
+    state.parent.pin = String(get("parentPin"));
+    save();
+    showToast("已儲存");
+    render();
+  }
+});
+
+// ============================================================
+// Boot
+// ============================================================
+render();
+</script>
+</body>
+</html>
